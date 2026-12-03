@@ -3,17 +3,22 @@ import type { InferGetStaticPropsType, NextPage } from "next";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FaArrowDown, FaArrowRight } from "react-icons/fa";
+import { useMemo } from "react";
+import { FaArrowDown, FaArrowRight, FaLinkedin } from "react-icons/fa";
 
 import HeadingAccent from "components/HeadingAccent";
 import HeroSection from "components/HeroSection";
 import MetaData from "components/Metadata";
 import MotionBox from "components/motion/Box";
 import ProjectList from "components/ProjectSection/ProjectList";
+import BuildPrimitive from "components/self-build/BuildPrimitive";
+import BuildStageSection from "components/self-build/BuildStageSection";
+import CursorCanvasOverlay from "components/self-build/CursorCanvasOverlay";
+import SwarmFinaleCanvas from "components/self-build/SwarmFinaleCanvas";
+import TestimonialsSection from "components/TestimonialSection";
+import type { TestimonialType } from "components/TestimonialSection";
 import useSmallViewport from "hooks/useViewport";
 import type { IDataProjectsProps } from "types/ProjectProps";
-import TestimonialsSection from "components/TestimonialSection";
 
 const CARDS_PER_SLIDE = 4;
 
@@ -44,32 +49,24 @@ const Home: NextPage<InferGetStaticPropsType<typeof getStaticProps>> = (
 
   const { t } = useTranslation("landingPage");
 
-  const [featuredProjects, setFeaturedProjects] = useState<
-    IDataProjectsProps[]
-  >([]);
+  // Computed during render (not in an effect) so the cards are in the
+  // server-rendered HTML.
+  const landingPage =
+    props._nextI18Next?.initialI18nStore?.[props.language]?.landingPage;
 
-  const [dataTestimonial, setDataTestimonial] = useState<any[]>([]);
+  const featuredProjects: IDataProjectsProps[] = useMemo(
+    () => landingPage?.FeaturedProjects?.projects ?? [],
+    [landingPage]
+  );
 
-  useEffect(() => {
-    if (!props._nextI18Next?.initialI18nStore) return;
-
-    const translated = props._nextI18Next.initialI18nStore;
-    setFeaturedProjects(
-      translated[props.language as keyof typeof translated].landingPage
-        .FeaturedProjects.projects
-    );
-
-    const testimonials =
-      translated[props.language as keyof typeof translated].landingPage
-        .testimonials.list;
-
-    const chunkedTestimonials = chunkArray(
+  const dataTestimonial = useMemo(() => {
+    const testimonials: TestimonialType[] =
+      landingPage?.testimonials?.list ?? [];
+    return chunkArray(
       testimonials,
       isSmallViewport ? testimonials.length : CARDS_PER_SLIDE
     );
-
-    setDataTestimonial(chunkedTestimonials);
-  }, [props._nextI18Next, props.language, isSmallViewport]);
+  }, [landingPage, isSmallViewport]);
 
   return (
     <>
@@ -77,8 +74,9 @@ const Home: NextPage<InferGetStaticPropsType<typeof getStaticProps>> = (
         title="Ilham Adhim | Home"
         description="Muhammad Ilham Adhim is a Front-End Developer from Indonesia. He Uses React, Typescript, and Next JS as main tech stack. Read more..."
       />
+      <CursorCanvasOverlay />
       <Box mb={8} display={{ md: "flex" }} alignItems="center" minHeight="70vh">
-        <Box>
+        <BuildStageSection budgetMs={1500}>
           <HeroSection />
           <Flex justifyContent="center" marginTop={["3em", "8em"]}>
             <MotionBox
@@ -106,39 +104,86 @@ const Home: NextPage<InferGetStaticPropsType<typeof getStaticProps>> = (
               </Link>
             </MotionBox>
           </Flex>
-        </Box>
+        </BuildStageSection>
       </Box>
 
-      <Box
+      <BuildStageSection
         id="nextpart"
         pt={["24", "0"]}
         mx={isSmallViewport ? 6 : 0}
         textAlign={isSmallViewport ? "center" : "justify"}
       >
-        <HeadingAccent
-          text={t("FeaturedProjects.title")}
-          withUnderline={false}
-        />
-        <Text color="gray.500">{t("FeaturedProjects.subTitle")}.</Text>
-        <ProjectList dataProjects={featuredProjects} />
+        <BuildPrimitive mode="typewriter">
+          <chakra.h2 display="inline-block">
+            <HeadingAccent
+              text={t("FeaturedProjects.title")}
+              withUnderline={false}
+            />
+          </chakra.h2>
+        </BuildPrimitive>
+        <BuildPrimitive mode="fade-snap" delay={150}>
+          <Text color="gray.500">{t("FeaturedProjects.subTitle")}.</Text>
+        </BuildPrimitive>
+        <ProjectList dataProjects={featuredProjects} selfBuild />
         <Flex justifyContent="center">
           <Link href="/projects" passHref>
-            <Button mt="12">
-              {t("CTA")}
-              <chakra.span ml="2">
-                <FaArrowRight />
-              </chakra.span>
-            </Button>
+            <BuildPrimitive mode="paint-fill" delay={600}>
+              <Button mt="12">
+                {t("CTA")}
+                <chakra.span ml="2">
+                  <FaArrowRight />
+                </chakra.span>
+              </Button>
+            </BuildPrimitive>
           </Link>
         </Flex>
-      </Box>
+      </BuildStageSection>
 
-      <Box pt={[8, 24]} mx={isSmallViewport ? 6 : 0}>
-        <HeadingAccent text="Testimonial" withUnderline />
-        <Box mt={8} mb={16}>
-          <TestimonialsSection testimonial={dataTestimonial} />
-        </Box>
-      </Box>
+      <BuildStageSection pt={[8, 24]} mx={isSmallViewport ? 6 : 0}>
+        <BuildPrimitive mode="typewriter">
+          <chakra.h2 display="inline-block">
+            <HeadingAccent text="Testimonial" withUnderline />
+          </chakra.h2>
+        </BuildPrimitive>
+        <BuildPrimitive mode="wireframe" delay={200}>
+          <Box mt={8} mb={16}>
+            <TestimonialsSection testimonial={dataTestimonial} />
+          </Box>
+        </BuildPrimitive>
+      </BuildStageSection>
+
+      <BuildStageSection
+        as="section"
+        aria-label={t("finale.word")}
+        pt={[8, 16]}
+        pb={[16, 24]}
+        mx={isSmallViewport ? 6 : 0}
+        textAlign="center"
+      >
+        <SwarmFinaleCanvas word={t("finale.word")} />
+        <BuildPrimitive mode="fade-snap" delay={300}>
+          <Text color="gray.500" fontSize={["md", "lg"]} mt={2}>
+            {t("finale.subtitle")}
+          </Text>
+        </BuildPrimitive>
+        <Flex justifyContent="center" mt={8}>
+          <BuildPrimitive mode="paint-fill" delay={550}>
+            <Button
+              as="a"
+              href="https://www.linkedin.com/in/muhammad-ilham-adhim/"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="lg"
+              color="white"
+              bgGradient="linear(to-l, #0ea5e9,#2563eb)"
+              _hover={{ bgGradient: "linear(to-l, #2563eb, #0ea5e9)" }}
+              leftIcon={<FaLinkedin />}
+            >
+              {t("finale.cta")}
+            </Button>
+          </BuildPrimitive>
+        </Flex>
+      </BuildStageSection>
     </>
   );
 };

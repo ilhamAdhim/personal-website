@@ -14,7 +14,7 @@ import useSmallViewport from "hooks/useViewport";
 import { useEffect, useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaQuoteRight } from "react-icons/fa";
 
-type TestimonialType = {
+export type TestimonialType = {
   name: string;
   role: string;
   text: string;

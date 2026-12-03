@@ -17,6 +17,7 @@ import { useTranslation } from "next-i18next";
 import type { PropsWithChildren } from "react";
 import { FaBolt } from "react-icons/fa";
 
+import BuildPrimitive from "components/self-build/BuildPrimitive";
 import DottedBox from "components/SVGVectors/DottedBox";
 import WavingHand from "components/WavingHand";
 
@@ -29,77 +30,79 @@ const HeroSection = () => {
     <Box mt="20" width={["full", "80%"]}>
       <Stack direction={{ base: "column", md: "row" }} justifyContent="center">
         <Stack direction="column" spacing={6} justifyContent="center">
-          <chakra.h2
-            fontSize={["2em", "3em"]}
-            lineHeight={1}
-            fontWeight="bold"
-            textAlign={["center", "left"]}
-            data-aos="fade-down"
-            data-aos-duration="1000"
-          >
-            {t("greet")}
-            <WavingHand />
-            <br />
-            <chakra.div mt="8" data-aos="fade-right" data-aos-delay="2000">
-              {t("subject")}
-              <chakra.span color={useColorModeValue("teal.600", "teal.400")}>
-                {` Ilham Adhim`}
-              </chakra.span>
-            </chakra.div>
-          </chakra.h2>
-          <Text
-            width="100%"
-            p={["4", "0"]}
-            fontSize="1.2rem"
-            color="gray.500"
-            lineHeight="1.375"
-            fontWeight="400"
-            textAlign="justify"
-            data-aos="fade-right"
-            data-aos-delay="2000"
-          >
-            {t("selfIntroduction")}
-          </Text>
-          <Flex
-            justifyContent={["center", "flex-start"]}
-            gap={4}
-            data-aos="flip-right"
-            data-aos-delay="3000"
-            data-aos-duration="2000"
-          >
-            <Link href="/projects" passHref>
-              <Button
-                color="white"
-                variant="solid"
-                size="lg"
-                rounded="md"
-                lineHeight={1}
-                bgGradient="linear(to-l, #0ea5e9,#2563eb)"
-                _hover={{
-                  bgGradient: "linear(to-l, #2563eb, #0ea5e9)",
-                }}
-              >
-                <chakra.span fontSize={[".8em", "unset"]}>
-                  {t("buttons.primary")}
-                </chakra.span>
-                <Icon as={FaBolt} h={4} w={4} ml={1} />
-              </Button>
-            </Link>
-            <Button
-              p={4}
-              border="1px solid"
-              rounded="md"
-              boxShadow="md"
-              size="lg"
+          <BuildPrimitive mode="typewriter">
+            <chakra.h1
+              fontSize={["2em", "3em"]}
+              lineHeight={1}
+              fontWeight="bold"
+              textAlign={["center", "left"]}
             >
-              <Link href="/about" passHref>
-                <chakra.span fontSize={[".8em", "unset"]}>
-                  {t("buttons.secondary")}
+              {t("greet")}
+              <WavingHand />
+              <br />
+              <chakra.span display="block" mt="8">
+                {t("subject")}
+                <chakra.span color={useColorModeValue("teal.600", "teal.400")}>
+                  {` Ilham Adhim`}
                 </chakra.span>
-              </Link>
-            </Button>
+              </chakra.span>
+            </chakra.h1>
+          </BuildPrimitive>
+          <BuildPrimitive mode="wireframe" delay={250}>
+            <Text
+              width="100%"
+              p={["4", "0"]}
+              fontSize="1.2rem"
+              color="gray.500"
+              lineHeight="1.375"
+              fontWeight="400"
+              textAlign="justify"
+            >
+              {t("selfIntroduction")}
+            </Text>
+          </BuildPrimitive>
+          <Flex justifyContent={["center", "flex-start"]} gap={4}>
+            <Link href="/projects" passHref>
+              <BuildPrimitive mode="paint-fill" delay={650}>
+                <Button
+                  color="white"
+                  variant="solid"
+                  size="lg"
+                  rounded="md"
+                  lineHeight={1}
+                  bgGradient="linear(to-l, #0ea5e9,#2563eb)"
+                  _hover={{
+                    bgGradient: "linear(to-l, #2563eb, #0ea5e9)",
+                  }}
+                >
+                  <chakra.span fontSize={[".8em", "unset"]}>
+                    {t("buttons.primary")}
+                  </chakra.span>
+                  <Icon as={FaBolt} h={4} w={4} ml={1} />
+                </Button>
+              </BuildPrimitive>
+            </Link>
+            <BuildPrimitive mode="paint-fill" delay={800}>
+              <Button
+                p={4}
+                border="1px solid"
+                rounded="md"
+                boxShadow="md"
+                size="lg"
+              >
+                <Link href="/about" passHref>
+                  <chakra.span fontSize={[".8em", "unset"]}>
+                    {t("buttons.secondary")}
+                  </chakra.span>
+                </Link>
+              </Button>
+            </BuildPrimitive>
           </Flex>
-          <LinksAlt />
+          <BuildPrimitive mode="fade-snap" delay={950}>
+            <Box>
+              <LinksAlt />
+            </Box>
+          </BuildPrimitive>
         </Stack>
 
         <DottedBox />

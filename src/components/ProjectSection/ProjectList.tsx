@@ -1,16 +1,44 @@
 import { SimpleGrid, chakra } from "@chakra-ui/react";
 
 import RepositoryCard from "components/ProjectSection/RepositoryCard";
+import BuildPrimitive from "components/self-build/BuildPrimitive";
 import useSmallViewport from "hooks/useViewport";
 import type {
   IDataProjectsProps,
   IProjectCollectionProps,
 } from "types/ProjectProps";
 
-const ProjectList: React.FC<IProjectCollectionProps> = ({
+interface IProjectListProps extends IProjectCollectionProps {
+  /**
+   * Reveal the cards with the self-building wireframe effect instead of AOS.
+   * Needs a BuildStageSection around the list.
+   */
+  selfBuild?: boolean;
+}
+
+const ProjectList: React.FC<IProjectListProps> = ({
   dataProjects,
-}: IProjectCollectionProps) => {
+  selfBuild = false,
+}: IProjectListProps) => {
   const { isSmallViewport } = useSmallViewport();
+
+  if (selfBuild) {
+    return (
+      <SimpleGrid mt={8} spacing={6} columns={[1, 1, 2, 2, 3]}>
+        {dataProjects?.map((repo: IDataProjectsProps, index: number) => (
+          <BuildPrimitive
+            key={repo.id}
+            mode="wireframe"
+            delay={250 + index * 60}
+          >
+            <chakra.div>
+              <RepositoryCard {...repo} />
+            </chakra.div>
+          </BuildPrimitive>
+        ))}
+      </SimpleGrid>
+    );
+  }
 
   return (
     <SimpleGrid

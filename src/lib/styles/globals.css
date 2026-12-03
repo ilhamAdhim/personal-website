@@ -203,3 +203,47 @@ body {
     transform: translateY(-8px);
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Self-building landing page (components/self-build)                  */
+/* Content is only hidden once JS has set html[data-anim-ready], so    */
+/* crawlers, no-JS and reduced-motion visitors get the full page.      */
+/* ------------------------------------------------------------------ */
+html[data-anim-ready="true"] [data-build-mode="wireframe"]:not([data-built]) {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+html[data-anim-ready="true"] [data-build-mode="fade-snap"]:not([data-built]) {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+html[data-anim-ready="true"] [data-build-mode="typewriter"]:not([data-built]),
+html[data-anim-ready="true"] [data-build-mode="paint-fill"]:not([data-built]) {
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-build-mode][data-build-anim] {
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The finale word is spelled by the cursor swarm instead; the real <h2>
+   stays in the DOM for crawlers and screen readers. */
+html[data-anim-ready="true"] [data-swarm-word] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-anim-ready="true"] [data-build-mode]:not([data-built]) {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  html[data-anim-ready="true"] [data-swarm-word] {
+    opacity: 1;
+  }
+}

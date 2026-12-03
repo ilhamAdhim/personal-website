@@ -7,6 +7,14 @@ import customTheme from "lib/styles/customTheme";
 
 const APP_NAME = "Ilhamadhim";
 
+/**
+ * Runs before first paint so the self-building landing page does not flash
+ * its finished state before hiding it. Without JS this never runs and the
+ * page renders complete. If the app has not hydrated within 3s, the
+ * animation is dropped and the content is shown rather than left hidden.
+ */
+const SELF_BUILD_BOOT = `(function(){try{var d=document.documentElement;if(!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.setAttribute('data-anim-ready','true');setTimeout(function(){if(d.getAttribute('data-anim-engine')==='live')return;d.removeAttribute('data-anim-ready');if(document.querySelector('[data-build-mode]'))d.setAttribute('data-anim-fallback','expired');},3000);}catch(e){}})();`;
+
 class MyDocument extends Document {
   static getInitialProps(ctx: DocumentContext) {
     return Document.getInitialProps(ctx);
@@ -16,6 +24,8 @@ class MyDocument extends Document {
     return (
       <Html lang="en">
         <Head>
+          {/* eslint-disable-next-line react/no-danger */}
+          <script dangerouslySetInnerHTML={{ __html: SELF_BUILD_BOOT }} />
           <link
             href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap"
             rel="stylesheet"
