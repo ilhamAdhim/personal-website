@@ -8,7 +8,9 @@
     "search": "Cari",
     "label": "Navigasi situs",
     "notFound": "Tidak ditemukan",
-    "offline": "Offline"
+    "offline": "Offline",
+    "hide": "Sembunyikan navigasi",
+    "show": "Tampilkan navigasi"
   },
   "clock": "WIB",
   "collaborators": "Kolaborator yang sedang membangun halaman ini",
@@ -42,8 +44,32 @@
   "about": {
     "frame": "Tentang",
     "heading": "Cara saya bekerja",
-    "body": "Saya peduli pada bagian produk yang benar-benar disentuh pengguna. Artinya detail hingga level piksel, animasi yang menjelaskan bukan sekadar hiasan, dan anggaran performa yang saya perlakukan sebagai fitur. Saya bekerja dengan React, Next.js dan TypeScript, dan senang berada di antara desain dan engineering, tempat sebagian besar keputusan sulit dibuat.",
-    "file": "About.tsx"
+    "points": [
+      {
+        "text": "Saya peduli pada bagian produk yang benar-benar disentuh pengguna.",
+        "tag": "Yang disentuh pengguna"
+      },
+      {
+        "text": "Artinya detail hingga level piksel,",
+        "tag": "Detail piksel"
+      },
+      {
+        "text": "animasi yang menjelaskan, bukan sekadar hiasan,",
+        "tag": "Animasi yang menjelaskan"
+      },
+      {
+        "text": "dan anggaran performa yang saya perlakukan sebagai fitur.",
+        "tag": "Anggaran performa"
+      },
+      {
+        "text": "Saya bekerja dengan React, Next.js dan TypeScript,",
+        "tag": "Stack"
+      },
+      {
+        "text": "dan senang berada di antara desain dan engineering, tempat sebagian besar keputusan sulit dibuat.",
+        "tag": "Desain × engineering"
+      }
+    ]
   },
   "work": {
     "frame": "Karya pilihan",

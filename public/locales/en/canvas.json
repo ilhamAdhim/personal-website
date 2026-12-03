@@ -8,7 +8,9 @@
     "search": "Search",
     "label": "Site navigation",
     "notFound": "Not found",
-    "offline": "Offline"
+    "offline": "Offline",
+    "hide": "Hide navigation",
+    "show": "Show navigation"
   },
   "clock": "WIB",
   "collaborators": "Collaborators building this page",
@@ -42,8 +44,32 @@
   "about": {
     "frame": "About",
     "heading": "How I work",
-    "body": "I care about the part of the product people actually touch. That means pixel-level detail, motion that explains instead of decorates, and performance budgets I treat as features. I work across React, Next.js and TypeScript, and I like sitting between design and engineering, where most of the hard decisions are.",
-    "file": "About.tsx"
+    "points": [
+      {
+        "text": "I care about the part of the product people actually touch.",
+        "tag": "What people touch"
+      },
+      {
+        "text": "That means pixel-level detail,",
+        "tag": "Pixel detail"
+      },
+      {
+        "text": "motion that explains instead of decorates,",
+        "tag": "Motion that explains"
+      },
+      {
+        "text": "and performance budgets I treat as features.",
+        "tag": "Performance budgets"
+      },
+      {
+        "text": "I work across React, Next.js and TypeScript,",
+        "tag": "The stack"
+      },
+      {
+        "text": "and I like sitting between design and engineering, where most of the hard decisions are.",
+        "tag": "Design × engineering"
+      }
+    ]
   },
   "work": {
     "frame": "Selected work",
@@ -138,7 +164,7 @@
       "href": "/projects"
     },
     "stack": {
-      "title": "Keys I press daily",
+      "title": "Tech I uses daily",
       "body": "{{list}}. The stack I reach for first.",
       "link": "See my stack",
       "href": "/about#stack",
