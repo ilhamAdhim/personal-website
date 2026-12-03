@@ -1,9 +1,5 @@
 export type CursorState =
-  | "idle"
-  | "tracing"
-  | "typing"
-  | "painting"
-  | "swarming";
+  "idle" | "tracing" | "typing" | "painting" | "swarming";
 
 export type CursorKind = "builder" | "swarm";
 

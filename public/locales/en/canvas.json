@@ -1,0 +1,164 @@
+{
+  "file": "portfolio",
+  "nav": {
+    "home": "Home",
+    "work": "Projects",
+    "blog": "Blog",
+    "about": "About",
+    "search": "Search",
+    "label": "Site navigation",
+    "notFound": "Not found",
+    "offline": "Offline"
+  },
+  "clock": "WIB",
+  "collaborators": "Collaborators building this page",
+  "language": "Switch language",
+  "palette": {
+    "title": "Command menu",
+    "placeholder": "Type a command or search",
+    "empty": "No commands match. Try “work” or “email”.",
+    "goHome": "Go to the top",
+    "goWork": "Go to selected work",
+    "goHistory": "Go to work history",
+    "goContact": "Go to contact",
+    "openProjects": "Open all projects",
+    "openBlog": "Open the blog",
+    "openAbout": "Open the about page",
+    "copyEmail": "Copy email address",
+    "copied": "Email copied",
+    "switchLanguage": "Switch to Bahasa Indonesia",
+    "rebuild": "Rebuild this page",
+    "hint": "to open",
+    "theme": "Cast night mode",
+    "sketches": "Show idle sketches"
+  },
+  "hero": {
+    "frame": "Home",
+    "role": "Frontend developer in Indonesia. I build interfaces that feel fast, look considered, and hold up in production.",
+    "primary": "See selected work",
+    "secondary": "Get in touch",
+    "scroll": "Scroll to ship it"
+  },
+  "about": {
+    "frame": "About",
+    "heading": "How I work",
+    "body": "I care about the part of the product people actually touch. That means pixel-level detail, motion that explains instead of decorates, and performance budgets I treat as features. I work across React, Next.js and TypeScript, and I like sitting between design and engineering, where most of the hard decisions are.",
+    "file": "About.tsx"
+  },
+  "work": {
+    "frame": "Selected work",
+    "heading": "Things I helped ship",
+    "visit": "Visit site",
+    "inProgress": "Ongoing",
+    "all": "See all projects"
+  },
+  "history": {
+    "frame": "History",
+    "heading": "Work history",
+    "branch": "main"
+  },
+  "comments": {
+    "frame": "Comments",
+    "heading": "What teammates say"
+  },
+  "finale": {
+    "frame": "Contact",
+    "word": "LET'S BUILD",
+    "body": "Have a product that needs a frontend people remember? Send me a message.",
+    "email": "Copy my email",
+    "linkedin": "Message me on LinkedIn"
+  },
+  "footer": "Built live, in public. Next.js, GSAP, hand-drawn SVG and a lot of cursors.",
+  "aboutPage": {
+    "frame": "About",
+    "role": "Frontend developer",
+    "photo": "Photo of Muhammad Ilham Adhim",
+    "stackFrame": "Stack",
+    "stackHeading": "Tools I reach for",
+    "favourite": "Day to day",
+    "other": "Also comfortable with",
+    "historyHeading": "Where I've worked",
+    "at": "at",
+    "links": "Elsewhere"
+  },
+  "projectsPage": {
+    "frame": "Projects",
+    "heading": "Projects",
+    "lede": "Products and experiments I've built as a frontend developer.",
+    "all": "All",
+    "filter": "Filter projects by technology",
+    "code": "Source code",
+    "count_one": "{{count}} project",
+    "count_other": "{{count}} projects"
+  },
+  "blogPage": {
+    "frame": "Blog",
+    "heading": "Writing",
+    "lede": "Notes on frontend work: what I tried, what broke and what I learned.",
+    "read": "read",
+    "count_one": "{{count}} post",
+    "count_other": "{{count}} posts",
+    "minutes": "mins"
+  },
+  "article": {
+    "frame": "Article",
+    "back": "All writing",
+    "read": "read"
+  },
+  "notFound": {
+    "frame": "404",
+    "word": "404",
+    "body": "This page doesn't exist. It may have moved, or the link has a typo.",
+    "home": "Go to the home page",
+    "blog": "Open the blog"
+  },
+  "offline": {
+    "frame": "Offline",
+    "heading": "You're offline",
+    "body": "This page needs a connection. Reconnect, then try again."
+  },
+  "theme": {
+    "toNight": "Switch to night mode",
+    "toDay": "Switch to day mode"
+  },
+  "sketch": {
+    "label": "Idle sketch",
+    "next": "Next sketch",
+    "hide": "Hide sketches",
+    "career": {
+      "title": "My career, to scale",
+      "body": "{{count}} teams since {{since}}, each one a step up. Blue marks where I am now.",
+      "link": "Read the full story",
+      "href": "/about"
+    },
+    "shipped": {
+      "title": "Shipped lately",
+      "body": "{{list}}: products I build frontends for, still rolling.",
+      "link": "See all projects",
+      "href": "/projects"
+    },
+    "stack": {
+      "title": "Keys I press daily",
+      "body": "{{list}}. The stack I reach for first.",
+      "link": "See my stack",
+      "href": "/about#stack",
+      "why": {
+        "react": "Using it since 2019. Hooks are what made it click.",
+        "nextjs": "SEO, dynamic routes and full control over rendering.",
+        "typescript": "Catches errors before users ever see them. Worth the boilerplate.",
+        "supabase": "Auth, CRUD, RPCs and cron jobs without a separate backend.",
+        "tailwindcss": "Fully custom design that stays flexible, paired with shadcn."
+      }
+    },
+    "clock": {
+      "title": "It's {{time}} for me",
+      "body_night": "Late night in Indonesia, so I'm likely offline. Leave a message and I'll reply in the morning.",
+      "body_day": "Working hours here, a good time to say hi.",
+      "body_evening": "Evening here. I still read messages.",
+      "link": "Send a message",
+      "href": "/#contact"
+    },
+    "and": "and"
+  },
+  "skip": "Skip animation"
+}

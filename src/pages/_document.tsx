@@ -4,6 +4,7 @@ import type { DocumentContext } from "next/document";
 import Document, { Head, Html, Main, NextScript } from "next/document";
 
 import customTheme from "lib/styles/customTheme";
+import { THEME_BOOT } from "lib/theme/canvasTheme";
 
 const APP_NAME = "Ilhamadhim";
 
@@ -26,6 +27,8 @@ class MyDocument extends Document {
         <Head>
           {/* eslint-disable-next-line react/no-danger */}
           <script dangerouslySetInnerHTML={{ __html: SELF_BUILD_BOOT }} />
+          {/* eslint-disable-next-line react/no-danger */}
+          <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
           <link
             href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap"
             rel="stylesheet"

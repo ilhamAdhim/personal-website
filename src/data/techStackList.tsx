@@ -16,6 +16,7 @@ export const techStack: ITechStackProps[] = [
   {
     id: 1,
     icon: <SiChakraui />,
+    name: "Chakra UI",
     color: "cyan",
     link: "https://chakra-ui.com/",
     description: "Chakra UI has been my go-to UI library for a while now.",
@@ -27,6 +28,7 @@ export const techStack: ITechStackProps[] = [
   {
     id: 2,
     icon: <SiJavascript />,
+    name: "JavaScript",
     color: "#F0DB4F",
     link: "https://github.com/ilhamAdhim/restopedia",
     description:
@@ -38,6 +40,7 @@ export const techStack: ITechStackProps[] = [
   {
     id: 3,
     icon: <SiWebpack />,
+    name: "Webpack",
     color: "#1C78C0",
     link: "https://webpack.js.org/",
     description: "",
@@ -48,6 +51,7 @@ export const techStack: ITechStackProps[] = [
   {
     id: 4,
     icon: <SiSass />,
+    name: "Sass",
     color: "pink",
     link: "https://sass-lang.com/documentation",
     description: "While CSS is easy to use.",
@@ -61,6 +65,7 @@ const favTechStack: ITechStackProps[] = [
   {
     id: 1,
     icon: <SiReact />,
+    name: "React",
     color: "cyan",
     link: "https://reactjs.org/docs/hooks-intro.html",
     description:
@@ -71,6 +76,7 @@ const favTechStack: ITechStackProps[] = [
   {
     id: 2,
     icon: <SiNextdotjs />,
+    name: "Next.js",
     color: "teal",
     link: "https://nextjs.org/docs/getting-started",
     description: "After getting React basics, learning",
@@ -81,6 +87,7 @@ const favTechStack: ITechStackProps[] = [
   {
     id: 3,
     icon: <SiTypescript />,
+    name: "TypeScript",
     color: "#007acc",
     link: "https://www.typescriptlang.org/docs/",
     description:
@@ -91,6 +98,7 @@ const favTechStack: ITechStackProps[] = [
   {
     id: 4,
     icon: <SiSupabase />,
+    name: "Supabase",
     color: "teal.300",
     link: "https://supabase.com/",
     description:
@@ -102,6 +110,7 @@ const favTechStack: ITechStackProps[] = [
   {
     id: 5,
     icon: <SiTailwindcss />,
+    name: "Tailwind CSS",
     color: "#007acc",
     link: "https://tailwindcss.com/docs/installation",
     description: "For design that needs to be high customized and flexibility",

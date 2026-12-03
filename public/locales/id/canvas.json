@@ -1,0 +1,164 @@
+{
+  "file": "portofolio",
+  "nav": {
+    "home": "Beranda",
+    "work": "Project",
+    "blog": "Blog",
+    "about": "Tentang",
+    "search": "Cari",
+    "label": "Navigasi situs",
+    "notFound": "Tidak ditemukan",
+    "offline": "Offline"
+  },
+  "clock": "WIB",
+  "collaborators": "Kolaborator yang sedang membangun halaman ini",
+  "language": "Ganti bahasa",
+  "palette": {
+    "title": "Menu perintah",
+    "placeholder": "Ketik perintah atau cari",
+    "empty": "Tidak ada perintah yang cocok. Coba “karya” atau “email”.",
+    "goHome": "Ke bagian atas",
+    "goWork": "Ke karya pilihan",
+    "goHistory": "Ke riwayat kerja",
+    "goContact": "Ke kontak",
+    "openProjects": "Buka semua project",
+    "openBlog": "Buka blog",
+    "openAbout": "Buka halaman tentang",
+    "copyEmail": "Salin alamat email",
+    "copied": "Email tersalin",
+    "switchLanguage": "Switch to English",
+    "rebuild": "Bangun ulang halaman ini",
+    "hint": "untuk membuka",
+    "theme": "Ganti tema",
+    "sketches": "Tampilkan sketsa iseng"
+  },
+  "hero": {
+    "frame": "Beranda",
+    "role": "Frontend developer di Indonesia. Saya membangun antarmuka yang terasa cepat, dirancang dengan teliti, dan tangguh di production.",
+    "primary": "Lihat karya pilihan",
+    "secondary": "Hubungi saya",
+    "scroll": "Scroll untuk merilis"
+  },
+  "about": {
+    "frame": "Tentang",
+    "heading": "Cara saya bekerja",
+    "body": "Saya peduli pada bagian produk yang benar-benar disentuh pengguna. Artinya detail hingga level piksel, animasi yang menjelaskan bukan sekadar hiasan, dan anggaran performa yang saya perlakukan sebagai fitur. Saya bekerja dengan React, Next.js dan TypeScript, dan senang berada di antara desain dan engineering, tempat sebagian besar keputusan sulit dibuat.",
+    "file": "About.tsx"
+  },
+  "work": {
+    "frame": "Karya pilihan",
+    "heading": "Produk yang ikut saya rilis",
+    "visit": "Kunjungi situs",
+    "inProgress": "Berjalan",
+    "all": "Lihat semua project"
+  },
+  "history": {
+    "frame": "Riwayat",
+    "heading": "Riwayat kerja",
+    "branch": "main"
+  },
+  "comments": {
+    "frame": "Komentar",
+    "heading": "Kata rekan kerja"
+  },
+  "finale": {
+    "frame": "Kontak",
+    "word": "LET'S BUILD",
+    "body": "Punya produk yang butuh frontend yang berkesan? Kirimi saya pesan.",
+    "email": "Salin email saya",
+    "linkedin": "Kirim pesan di LinkedIn"
+  },
+  "footer": "Dibangun langsung, di depan umum. Next.js, GSAP, SVG buatan tangan dan banyak kursor.",
+  "aboutPage": {
+    "frame": "Tentang",
+    "role": "Frontend developer",
+    "photo": "Foto Muhammad Ilham Adhim",
+    "stackFrame": "Stack",
+    "stackHeading": "Alat yang saya pakai",
+    "favourite": "Sehari-hari",
+    "other": "Juga terbiasa dengan",
+    "historyHeading": "Tempat saya bekerja",
+    "at": "di",
+    "links": "Temukan saya di"
+  },
+  "projectsPage": {
+    "frame": "Project",
+    "heading": "Project",
+    "lede": "Produk, pekerjaan klien dan eksperimen yang saya bangun sebagai frontend developer.",
+    "all": "Semua",
+    "filter": "Saring project berdasarkan teknologi",
+    "code": "Kode sumber",
+    "count_one": "{{count}} project",
+    "count_other": "{{count}} project"
+  },
+  "blogPage": {
+    "frame": "Blog",
+    "heading": "Tulisan",
+    "lede": "Catatan seputar frontend: apa yang saya coba, apa yang rusak dan apa yang saya pelajari.",
+    "read": "baca",
+    "count_one": "{{count}} tulisan",
+    "count_other": "{{count}} tulisan",
+    "minutes": "menit"
+  },
+  "article": {
+    "frame": "Artikel",
+    "back": "Semua tulisan",
+    "read": "baca"
+  },
+  "notFound": {
+    "frame": "404",
+    "word": "404",
+    "body": "Halaman ini tidak ada. Mungkin sudah dipindah, atau ada salah ketik di tautannya.",
+    "home": "Ke halaman beranda",
+    "blog": "Buka blog"
+  },
+  "offline": {
+    "frame": "Offline",
+    "heading": "Anda sedang offline",
+    "body": "Halaman ini butuh koneksi. Sambungkan lagi, lalu coba kembali."
+  },
+  "theme": {
+    "toNight": "Ganti ke mode malam",
+    "toDay": "Ganti ke mode siang"
+  },
+  "sketch": {
+    "label": "Sketsa iseng",
+    "next": "Sketsa berikutnya",
+    "hide": "Sembunyikan sketsa",
+    "career": {
+      "title": "Karier saya, sesuai skala",
+      "body": "{{count}} tim sejak {{since}}, tiap langkah naik satu tingkat. Yang biru adalah tempat saya sekarang.",
+      "link": "Baca ceritanya",
+      "href": "/about"
+    },
+    "shipped": {
+      "title": "Baru dirilis",
+      "body": "{{list}}: produk yang frontend-nya saya bangun, masih terus berjalan.",
+      "link": "Lihat semua project",
+      "href": "/projects"
+    },
+    "stack": {
+      "title": "Teknologi yang saya gunakan setiap hari",
+      "body": "{{list}}. Stack yang pertama saya pakai.",
+      "link": "Lihat stack saya",
+      "href": "/about#stack",
+      "why": {
+        "react": "Saya pakai sejak 2019. Hooks yang membuat saya jatuh hati.",
+        "nextjs": "SEO, rute dinamis dan kendali penuh atas rendering.",
+        "typescript": "Menangkap error sebelum pengguna melihatnya. Sepadan dengan boilerplate-nya.",
+        "supabase": "Auth, CRUD, RPC dan cron job tanpa backend terpisah.",
+        "tailwindcss": "Desain sepenuhnya custom yang tetap fleksibel, dipadukan dengan shadcn."
+      }
+    },
+    "clock": {
+      "title": "Di sini pukul {{time}}",
+      "body_night": "Sudah larut malam di Indonesia, jadi kemungkinan saya sedang offline. Tinggalkan pesan, akan saya balas pagi nanti.",
+      "body_day": "Sedang jam kerja di sini, waktu yang pas untuk menyapa.",
+      "body_evening": "Sudah malam di sini. Saya tetap membaca pesan.",
+      "link": "Kirim pesan",
+      "href": "/#contact"
+    },
+    "and": "dan"
+  },
+  "skip": "Lewati animasi"
+}

@@ -58,7 +58,7 @@
         ],
         "url": "#",
         "live": "https://eraspace.com",
-        "inProgress": true
+        "inProgress": false
       },
       {
         "id": "project-3",
@@ -81,7 +81,7 @@
         ],
         "url": "#",
         "live": "https://ibox.co.id",
-        "inProgress": true
+        "inProgress": false
       }
     ]
   },

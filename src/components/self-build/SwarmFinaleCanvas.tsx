@@ -76,6 +76,7 @@ const SwarmFinaleCanvas = ({
 
     return () => {
       cancelled = true;
+      engine.stopSwarm(el);
       observer.disconnect();
       resizeObserver.disconnect();
       window.clearTimeout(resizeTimer);

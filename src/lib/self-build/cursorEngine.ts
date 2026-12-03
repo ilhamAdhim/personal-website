@@ -1,4 +1,6 @@
 /* eslint-disable sonarjs/no-duplicate-string -- build modes are a string union; constants would only obscure the switch cases */
+import { IdleSketch } from "./idleSketch";
+import type { SketchHost, SketchPalette, SketchState } from "./idleSketch";
 import type {
   BuildMode,
   BuildTask,
@@ -27,10 +29,16 @@ const SWARM_SETTLE_MS = 2200;
 const SWARM_STREAM_MS = 520;
 const REPEL_RADIUS = 80;
 const REPEL_STRENGTH = 4;
-const WIRE_COLOR = "#3B82F6";
+const WIRE_COLOR = "#0D99FF";
 
 const IDLE_SPRING = { stiffness: 0.035, damping: 0.86 };
 const WORK_SPRING = { stiffness: 0.14, damping: 0.74 };
+/** taskId used for cursors claimed by components outside the task queue. */
+const EXTERNAL_TASK = -1;
+/** taskId used for cursors drawing an idle sketch. */
+const SKETCH_TASK = -2;
+/** How long the page must be quiet before idle cursors start sketching. */
+const IDLE_BEFORE_SKETCH_MS = 3000;
 
 const COLORS = [
   "#F24E1E",
@@ -303,6 +311,43 @@ export class CursorEngine {
 
   private listeners = new Set<() => void>();
 
+  private skipListeners = new Set<() => void>();
+
+  private externalBusy = new Set<string>();
+
+  private sketch = new IdleSketch();
+
+  private palette: SketchPalette | null = null;
+
+  private lastActivity = 0;
+
+  private sketchHost: SketchHost = {
+    width: 0,
+    height: 0,
+    // Builders parked in an off-screen swarm count as free: they come back
+    // to their spot in the word once released.
+    freeCursors: () =>
+      this.cursors.filter((c) => c.kind === "builder" && c.taskId === null),
+    claim: (c) => {
+      /* eslint-disable no-param-reassign */
+      c.taskId = SKETCH_TASK;
+      c.state = "tracing";
+      c.stiffness = WORK_SPRING.stiffness;
+      c.damping = WORK_SPRING.damping;
+      c.opacity = 1;
+      /* eslint-enable no-param-reassign */
+    },
+    release: (c) => {
+      if (c.taskId === SKETCH_TASK) this.release(c);
+    },
+    steer: (c, x, y) => {
+      /* eslint-disable no-param-reassign */
+      c.targetX = x;
+      c.targetY = y;
+      /* eslint-enable no-param-reassign */
+    },
+  };
+
   private running = false;
 
   private tagWidths = new Map<string, number>();
@@ -338,6 +383,12 @@ export class CursorEngine {
     this.enabled = false;
     this.skipped = false;
     this.forwardEl = null;
+    this.externalBusy.clear();
+    const { listener, dismissed } = this.sketch;
+    this.sketch = new IdleSketch();
+    this.sketch.listener = listener;
+    this.sketch.dismissed = dismissed;
+    if (this.palette) this.sketch.palette = this.palette;
     this.setRunning(false);
   }
 
@@ -382,6 +433,7 @@ export class CursorEngine {
    * whole section finishes inside `budgetMs`.
    */
   dispatchStage(regs: PrimitiveRegistration[], budgetMs: number) {
+    this.noteActivity();
     if (!this.enabled || this.skipped) {
       regs.forEach((r) => finalizeElement(r.el, false));
       return;
@@ -423,8 +475,127 @@ export class CursorEngine {
     this.finishTaskFor(el);
   }
 
+  /* ---------------- external choreography ---------------- */
+  /*
+   * Components with their own timelines (e.g. the hero figure) borrow builder
+   * cursors and steer them directly. Claimed cursors show their name tag and
+   * ignore idle drift until released.
+   */
+
+  /** Claims up to `count` free builders, nearest to (x, y) first. */
+  claimCursors(count: number, x: number, y: number): string[] {
+    if (!this.enabled || this.skipped) return [];
+    const free = this.cursors.filter(
+      (c) => c.kind === "builder" && c.taskId === null
+    );
+    const dist = (c: VirtualCursor) => (c.x - x) ** 2 + (c.y - y) ** 2;
+    const picked = free.sort((a, b) => dist(a) - dist(b)).slice(0, count);
+    picked.forEach((c) => {
+      /* eslint-disable no-param-reassign */
+      c.taskId = EXTERNAL_TASK;
+      c.state = "tracing";
+      c.stiffness = WORK_SPRING.stiffness;
+      c.damping = WORK_SPRING.damping;
+      c.opacity = 1;
+      /* eslint-enable no-param-reassign */
+    });
+    return picked.map((c) => c.id);
+  }
+
+  /** Points a claimed cursor at (x, y). `grip` makes it follow tightly (dragging). */
+  steerCursor(id: string, x: number, y: number, grip = false) {
+    const c = this.byId.get(id);
+    if (!c || c.taskId !== EXTERNAL_TASK) return;
+    c.targetX = x;
+    c.targetY = y;
+    c.state = grip ? "painting" : "tracing";
+    c.stiffness = grip ? 0.32 : WORK_SPRING.stiffness;
+    c.damping = grip ? 0.6 : WORK_SPRING.damping;
+  }
+
+  /** Plays the click ripple on a claimed cursor. */
+  tapCursor(id: string) {
+    const c = this.byId.get(id);
+    if (c && c.taskId === EXTERNAL_TASK) c.tapAt = performance.now();
+  }
+
+  releaseCursor(id: string) {
+    const c = this.byId.get(id);
+    if (c && c.taskId === EXTERNAL_TASK) this.release(c);
+  }
+
+  /** Keeps the "Skip animation" button visible while an outside timeline runs. */
+  setExternalBusy(key: string, busy: boolean) {
+    if (busy && !this.skipped) this.externalBusy.add(key);
+    else this.externalBusy.delete(key);
+  }
+
+  /**
+   * Something happened (a build started): restart the quiet-time countdown.
+   * A sketch already on screen keeps going; it uses its own cursors, and
+   * builds take other free ones. Only the swarm and "Skip" stop it.
+   */
+  noteActivity() {
+    this.lastActivity = performance.now();
+  }
+
+  private stopSketch() {
+    this.sketch.cancel(performance.now(), this.sketchHost);
+  }
+
+  /* ---------------- idle sketch controls (for the caption UI) ---------------- */
+
+  onSketch(listener: (state: SketchState | null) => void) {
+    this.sketch.listener = listener;
+    return () => {
+      if (this.sketch.listener === listener) this.sketch.listener = null;
+    };
+  }
+
+  setSketchCaptionHeight(height: number) {
+    this.sketch.captionH = height;
+  }
+
+  setSketchLabel(label: string) {
+    this.sketch.label = label;
+  }
+
+  setSketchHover(hovered: boolean) {
+    this.sketch.hovered = hovered;
+  }
+
+  nextSketch() {
+    this.sketch.next(performance.now(), this.sketchHost);
+  }
+
+  dismissSketches() {
+    this.sketch.dismiss(performance.now(), this.sketchHost);
+  }
+
+  /** Turns sketches back on and deals one right away. */
+  showSketches() {
+    this.sketch.dismissed = false;
+    this.sketch.next(performance.now(), this.sketchHost);
+  }
+
+  /** Colors for things the engine draws itself, from the page theme. */
+  setPalette(palette: SketchPalette) {
+    this.palette = palette;
+    this.sketch.palette = palette;
+  }
+
+  /** Called when the visitor presses "Skip animation". */
+  onSkip(listener: () => void) {
+    this.skipListeners.add(listener);
+    return () => {
+      this.skipListeners.delete(listener);
+    };
+  }
+
   skipAll() {
     this.skipped = true;
+    this.noteActivity();
+    this.stopSketch();
     this.tasks.forEach((t) => finalizeElement(t.reg.el, false));
     this.tasks = [];
     this.cursors.forEach((c) => this.release(c));
@@ -432,6 +603,8 @@ export class CursorEngine {
       .querySelectorAll<HTMLElement>("[data-build-mode]:not([data-built])")
       .forEach((el) => finalizeElement(el, false));
     if (this.swarm) this.swarm.snap = true;
+    this.externalBusy.clear();
+    this.skipListeners.forEach((l) => l());
     this.setRunning(false);
   }
 
@@ -439,6 +612,8 @@ export class CursorEngine {
 
   startSwarm(source: SwarmSource) {
     if (!this.enabled || !this.profile) return;
+    this.noteActivity();
+    this.stopSketch();
     const now = performance.now();
     this.swarm = {
       el: source.el,
@@ -448,6 +623,23 @@ export class CursorEngine {
     };
     this.updateSwarmPoints(source.points);
     if (!this.skipped) this.setRunning(true);
+  }
+
+  /**
+   * Ends the swarm: its cursors leave and the builders go back to idle.
+   * Pass the element to end only that swarm (e.g. when its page unmounts).
+   */
+  stopSwarm(el?: HTMLElement) {
+    if (!this.swarm || (el && this.swarm.el !== el)) return;
+    this.swarm = null;
+    this.cursors
+      .filter((c) => c.kind === "swarm")
+      .forEach((c) => this.removeCursor(c));
+    this.cursors.forEach((c) => {
+      // eslint-disable-next-line no-param-reassign
+      c.swarmIndex = -1;
+      if (c.taskId === null) this.release(c);
+    });
   }
 
   updateSwarmPoints(rawPoints: Point[]) {
@@ -573,6 +765,10 @@ export class CursorEngine {
       this.tasks = this.tasks.filter((t) => !t.done);
     }
 
+    // The layout persists across client-side navigation, so the swarm's word
+    // can disappear under us; never keep drawing a detached element.
+    if (this.swarm && !this.swarm.el.isConnected) this.stopSwarm();
+    this.updateSketch(now);
     this.updateIdleAndSwarmTargets(now);
     this.integrate(now, dt);
 
@@ -580,7 +776,9 @@ export class CursorEngine {
       !!this.swarm &&
       !this.swarm.snap &&
       now - this.swarm.startedAt < SWARM_SETTLE_MS;
-    this.setRunning(this.tasks.length > 0 || swarmBusy);
+    this.setRunning(
+      this.tasks.length > 0 || swarmBusy || this.externalBusy.size > 0
+    );
   }
 
   render(ctx: CanvasRenderingContext2D, now: number) {
@@ -588,10 +786,31 @@ export class CursorEngine {
     if (!this.enabled || !this.profile) return;
 
     this.tasks.forEach((t) => this.renderTaskOverlay(ctx, t, now));
+    this.sketch.render(ctx, now, this.width, this.height);
     this.renderSwarmBatch(ctx, now);
 
     const builders = this.cursors.filter((c) => c.kind === "builder");
     builders.forEach((c) => this.renderBuilder(ctx, c, now));
+  }
+
+  /* ---------------- internals: idle sketch ---------------- */
+
+  private updateSketch(now: number) {
+    this.sketchHost.width = this.width;
+    this.sketchHost.height = this.height;
+    let swarmOnScreen = false;
+    if (this.swarm) {
+      const r = this.swarm.el.getBoundingClientRect();
+      swarmOnScreen = r.bottom > 0 && r.top < this.height;
+    }
+    const quiet =
+      !this.profile?.isMobile &&
+      !this.skipped &&
+      this.tasks.length === 0 &&
+      this.externalBusy.size === 0 &&
+      !swarmOnScreen &&
+      now - this.lastActivity > IDLE_BEFORE_SKETCH_MS;
+    this.sketch.update(now, quiet, this.sketchHost);
   }
 
   /* ---------------- internals: tasks ---------------- */
@@ -1163,8 +1382,11 @@ export class CursorEngine {
     ctx.lineJoin = "round";
     ctx.stroke();
 
+    // Name tags only while a cursor is doing something, so idle cursors at the
+    // edges stay out of the way of the content.
     const showTag =
-      this.profile?.showTags && (c.state !== "swarming" || c.id.endsWith("1"));
+      this.profile?.showTags &&
+      (c.taskId !== null || (c.state === "swarming" && c.id.endsWith("1")));
     if (showTag) {
       ctx.font = TAG_FONT;
       let tw = this.tagWidths.get(c.label);
@@ -1194,6 +1416,16 @@ let instance: CursorEngine | null = null;
 
 /** The engine is a client-only singleton shared by the overlay and sections. */
 export function getCursorEngine() {
-  if (!instance) instance = new CursorEngine();
+  if (!instance) {
+    instance = new CursorEngine();
+    // Handy for poking at the engine from DevTools while developing.
+    if (
+      process.env.NODE_ENV === "development" &&
+      typeof window !== "undefined"
+    ) {
+      (window as unknown as { cursorEngine: CursorEngine }).cursorEngine =
+        instance;
+    }
+  }
   return instance;
 }

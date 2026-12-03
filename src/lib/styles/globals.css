@@ -247,3 +247,211 @@ html[data-anim-ready="true"] [data-swarm-word] {
     opacity: 1;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Portfolio "canvas" design system (layout/PortfolioLayout)           */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-canvas: #e6e7ea;
+  --color-frame: #fbfbfa;
+  --color-ink: #16181d;
+  --color-ink-muted: #5e6370;
+  --color-select: #0d99ff;
+  --color-panel: #eef0f3;
+  --color-code: #f3f4f6;
+  --color-card: #ffffff;
+  --color-side: #e9eaed;
+  --color-accent-side: #0a78c9;
+  --font-canvas: var(--font-bricolage), system-ui, sans-serif;
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/* Chakra (still needed by the wedding pages) injects its CSS reset without a
+   cascade layer, so it beats Tailwind's layered utilities. Inside the
+   portfolio shell, roll elements back to the layered cascade (Tailwind
+   preflight + utilities). Chakra-styled elements (emotion "css-" classes) and
+   SVG internals, which rely on presentation attributes, are left alone. The
+   :where() keeps this at (0,1,0) so the other rules in this file still win. */
+.canvas-site :where(*:not([class*="css-"], svg, svg *)) {
+  all: revert-layer;
+}
+
+/* Non-color design values that change with the theme. */
+.canvas-site {
+  --hairline: rgb(22 24 29 / 0.08);
+  --hairline-strong: rgb(22 24 29 / 0.12);
+  --crease: rgb(22 24 29 / 0.35);
+  --crease-strong: rgb(22 24 29 / 0.55);
+  --dot: rgb(22 24 29 / 0.14);
+}
+
+/* Night: a design tool's dark UI. Neutral greys, brighter selection blue.
+   Scoped to the portfolio shell, so the wedding pages never change. */
+html[data-canvas-theme="night"] .canvas-site {
+  color-scheme: dark;
+  --color-canvas: #1e1e1e;
+  --color-frame: #2c2c2c;
+  --color-ink: #f2f2f2;
+  --color-ink-muted: #a8a8a8;
+  --color-select: #3aa8ff;
+  --color-panel: #383838;
+  --color-code: #242424;
+  --color-card: #333333;
+  --color-side: #3a3a3a;
+  --color-accent-side: #1d6fb0;
+  --hairline: rgb(255 255 255 / 0.09);
+  --hairline-strong: rgb(255 255 255 / 0.14);
+  --crease: rgb(255 255 255 / 0.3);
+  --crease-strong: rgb(255 255 255 / 0.5);
+  --dot: rgb(255 255 255 / 0.1);
+}
+
+/* The theme swap: the new theme grows out of the wand tip as a circle
+   (positioned from JS). Without View Transitions it just switches. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Lenis drives scrolling; native smooth scrolling would fight it. */
+html.lenis,
+html.lenis * {
+  scroll-behavior: auto !important;
+}
+
+.canvas-dots {
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--dot) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+
+.canvas-site ::selection {
+  background: rgb(13 153 255 / 0.25);
+}
+
+.canvas-site :focus-visible {
+  outline: 2px solid var(--color-select);
+  outline-offset: 3px;
+}
+
+/* Project skeletons only exist for the animated build; without JS or with
+   reduced motion the real screenshots show straight away. */
+.canvas-site [data-skeleton] {
+  opacity: 0;
+}
+
+html[data-anim-ready="true"] .canvas-site [data-skeleton] {
+  opacity: 1;
+}
+
+/* Article body. Unlayered with (0,1,1)+ specificity on purpose, so it wins
+   over both the canvas-site revert and Chakra's element resets. */
+.canvas-prose {
+  font-size: 1.075rem;
+  line-height: 1.75;
+  color: var(--color-ink);
+}
+
+.canvas-prose > * + * {
+  margin-top: 1.25em;
+}
+
+.canvas-prose h1,
+.canvas-prose h2,
+.canvas-prose h3,
+.canvas-prose h4 {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 2em;
+}
+
+.canvas-prose h1 {
+  font-size: 2rem;
+}
+
+.canvas-prose h2 {
+  font-size: 1.6rem;
+}
+
+.canvas-prose h3 {
+  font-size: 1.3rem;
+}
+
+.canvas-prose a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-select);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.canvas-prose ul,
+.canvas-prose ol {
+  padding-left: 1.4em;
+}
+
+.canvas-prose ul {
+  list-style: disc;
+}
+
+.canvas-prose ol {
+  list-style: decimal;
+}
+
+.canvas-prose li + li {
+  margin-top: 0.4em;
+}
+
+.canvas-prose blockquote {
+  border-left: 3px solid var(--color-select);
+  padding-left: 1em;
+  color: var(--color-ink-muted);
+}
+
+.canvas-prose :not(pre) > code {
+  font-family: var(--font-code);
+  font-size: 0.88em;
+  background: var(--color-canvas);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.canvas-prose pre {
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--color-code);
+  padding: 1em 1.1em;
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+
+.canvas-prose img {
+  border-radius: 8px;
+  max-width: 100%;
+  height: auto;
+}
+
+.canvas-prose hr {
+  border: 0;
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.canvas-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.canvas-prose th,
+.canvas-prose td {
+  border-bottom: 1px solid var(--hairline-strong);
+  padding: 0.5em 0.6em;
+  text-align: left;
+}

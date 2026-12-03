@@ -1,8 +1,11 @@
-import { Button, chakra } from "@chakra-ui/react";
+import { chakra } from "@chakra-ui/react";
+import { useTranslation } from "next-i18next";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { getCursorEngine } from "lib/self-build/cursorEngine";
+import type { SketchPalette } from "lib/self-build/idleSketch";
 import type { ViewportProfile } from "lib/self-build/types";
+import { onCanvasTheme } from "lib/theme/canvasTheme";
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -38,6 +41,7 @@ export function getViewportProfile(width: number): ViewportProfile {
 const CursorCanvasOverlay = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [running, setRunning] = useState(false);
+  const { t } = useTranslation("canvas");
 
   useIsoLayoutEffect(() => {
     const root = document.documentElement;
@@ -76,6 +80,25 @@ const CursorCanvasOverlay = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { w, h };
     };
+
+    // Read the theme's colors for what the engine paints on the canvas.
+    const readPalette = (): SketchPalette => {
+      const css = window.getComputedStyle(canvas);
+      const v = (name: string) => css.getPropertyValue(name).trim();
+      return {
+        ink: v("--color-ink"),
+        crease: v("--crease"),
+        fill: v("--color-frame"),
+        side: v("--color-side"),
+        accent: v("--color-select"),
+        accentSide: v("--color-accent-side"),
+        card: v("--color-frame"),
+        border: v("--hairline-strong"),
+        label: v("--color-ink-muted"),
+      };
+    };
+    engine.setPalette(readPalette());
+    const offTheme = onCanvasTheme(() => engine.setPalette(readPalette()));
 
     const size = fit();
     engine.enable(getViewportProfile(size.w), size.w, size.h);
@@ -123,6 +146,7 @@ const CursorCanvasOverlay = () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("click", onClick, true);
       unsubscribe();
+      offTheme();
       engine.disable();
       root.removeAttribute(ANIM_READY);
       root.removeAttribute("data-anim-engine");
@@ -142,22 +166,13 @@ const CursorCanvasOverlay = () => {
         zIndex={50}
       />
       {running && (
-        <Button
-          position="fixed"
-          bottom={4}
-          right={4}
-          zIndex={51}
-          size="xs"
-          variant="outline"
-          bg="whiteAlpha.800"
-          _dark={{ bg: "blackAlpha.600" }}
-          backdropFilter="blur(6px)"
-          opacity={0.75}
-          _hover={{ opacity: 1 }}
+        <button
+          type="button"
           onClick={() => getCursorEngine().skipAll()}
+          className="fixed right-4 bottom-20 z-[56] rounded-md bg-frame/85 px-2.5 py-1.5 font-[inherit] text-[12px] text-ink shadow-[0_0_0_1px_var(--hairline)] backdrop-blur-sm transition-opacity hover:bg-frame sm:bottom-4"
         >
-          Skip animation
-        </Button>
+          {t("skip")}
+        </button>
       )}
     </>
   );

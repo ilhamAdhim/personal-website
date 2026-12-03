@@ -1,58 +1,61 @@
-import {
-  Box,
-  Button,
-  Link as ChakraLink,
-  Flex,
-  Heading,
-  Image,
-  Text,
-  useColorMode,
-} from "@chakra-ui/react";
+import type { GetStaticPropsContext } from "next";
 import Link from "next/link";
+import { useTranslation } from "next-i18next";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
-import MotionBox from "components/motion/Box";
+import Frame from "components/canvas-site/Frame";
+import MetaData from "components/Metadata";
+import BuildPrimitive from "components/self-build/BuildPrimitive";
+import BuildStageSection from "components/self-build/BuildStageSection";
+import SwarmFinaleCanvas from "components/self-build/SwarmFinaleCanvas";
 
+export async function getStaticProps({ locale }: GetStaticPropsContext) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale ?? "en", ["canvas"])),
+    },
+  };
+}
+
+/** Not found: the cursors gather to spell the status code. */
 const Page404 = () => {
-  const { colorMode } = useColorMode();
+  const { t } = useTranslation("canvas");
 
   return (
-    <Flex direction="column" justifyContent="center">
-      <MotionBox
-        animate={{ y: 20 }}
-        transition={{ repeat: Infinity, duration: 2, repeatType: "reverse" }}
-        width={["100%", "70%", "60%", "60%"]}
-        margin="0 auto"
-      >
-        <Image
-          src="/404 Error-pana.svg"
-          alt="Error 404 not found Illustration"
-        />
-      </MotionBox>
-      <ChakraLink
-        href="https://stories.freepik.com/web"
-        isExternal
-        rel="noopener noreferrer"
-      >
-        <Text textAlign="center" fontSize="xs">
-          Illustration by Freepik Stories
-        </Text>
-      </ChakraLink>
-
-      <Box marginY={4}>
-        <Heading textAlign="center">Page not Found.</Heading>
-
-        <Box textAlign="center" marginTop={4}>
-          <Text>It&apos;s Okay!</Text>
-          <Link href="/" passHref>
-            <Button
-              backgroundColor={colorMode === "light" ? "gray.300" : "teal.500"}
-            >
-              Let&apos;s Head Back
-            </Button>
-          </Link>
-        </Box>
-      </Box>
-    </Flex>
+    <>
+      <MetaData
+        title="Ilham Adhim | Page not found"
+        description={t("notFound.body")}
+      />
+      <Frame name={t("notFound.frame")}>
+        <BuildStageSection className="flex min-h-[calc(100svh-12rem)] flex-col items-center justify-center px-6 py-12 text-center">
+          <SwarmFinaleCanvas word={t("notFound.word")} />
+          <BuildPrimitive mode="fade-snap" delay={300}>
+            <p className="mt-2 max-w-[40ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-[1.5] text-ink-muted">
+              {t("notFound.body")}
+            </p>
+          </BuildPrimitive>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <BuildPrimitive mode="paint-fill" delay={500}>
+              <Link
+                href="/"
+                className="inline-flex h-12 items-center rounded-lg bg-ink px-5 text-[15px] font-medium text-frame"
+              >
+                {t("notFound.home")}
+              </Link>
+            </BuildPrimitive>
+            <BuildPrimitive mode="paint-fill" delay={650}>
+              <Link
+                href="/blog"
+                className="inline-flex h-12 items-center rounded-lg px-5 text-[15px] font-medium shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
+              >
+                {t("notFound.blog")}
+              </Link>
+            </BuildPrimitive>
+          </div>
+        </BuildStageSection>
+      </Frame>
+    </>
   );
 };
 
