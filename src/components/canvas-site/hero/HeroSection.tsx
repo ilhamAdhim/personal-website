@@ -75,7 +75,7 @@ const HeroSection = () => {
                 <button
                   type="button"
                   onClick={() => scrollToTarget("#work")}
-                  className="h-12 rounded-lg bg-ink px-5 text-[15px] font-medium text-frame transition-transform hover:-translate-y-0.5"
+                  className="cursor-pointer h-12 rounded-lg bg-ink px-5 text-[15px] font-medium text-frame transition-transform hover:-translate-y-0.5"
                 >
                   {t("hero.primary")}
                 </button>
@@ -84,7 +84,7 @@ const HeroSection = () => {
                 <button
                   type="button"
                   onClick={() => scrollToTarget("#contact")}
-                  className="h-12 rounded-lg px-5 text-[15px] font-medium text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] transition-transform hover:-translate-y-0.5"
+                  className="cursor-pointer h-12 rounded-lg px-5 text-[15px] font-medium text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] transition-transform hover:-translate-y-0.5"
                 >
                   {t("hero.secondary")}
                 </button>

@@ -192,7 +192,7 @@ const ProjectPage = () => {
                   aria-pressed={on}
                   onClick={() => choose(f)}
                   className={cn(
-                    "h-9 rounded-full px-3.5 text-[14px] font-medium transition-colors",
+                    "cursor-pointer h-9 rounded-full px-3.5 text-[14px] font-medium transition-colors",
                     on
                       ? "bg-select text-white"
                       : "bg-canvas text-ink hover:bg-ink/10"
