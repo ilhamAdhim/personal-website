@@ -65,30 +65,39 @@ const SelectedPortrait = ({ alt }: { alt: string }) => (
   </figure>
 );
 
+/** Each tool is its own stage, so a cursor builds it as it scrolls in. */
 const StackRow = ({ item }: { item: ITechStackProps }) => (
-  <li className="grid grid-cols-[40px_1fr] gap-4 border-t border-ink/10 py-5 first:border-t-0">
-    <span
-      aria-hidden="true"
-      className="flex h-10 w-10 items-center justify-center rounded-lg bg-canvas text-[20px]"
-      style={{ color: item.color === "cyan" ? "#0891B2" : item.color }}
-    >
-      {item.icon}
-    </span>
-    <div>
-      <h3 className="text-[17px] font-semibold">{item.name}</h3>
-      <p className="mt-1 max-w-[60ch] text-[15px] leading-[1.55] text-ink-muted">
-        {item.description}{" "}
-        <a
-          href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-select"
+  <li className="border-t border-ink/10 py-5 first:border-t-0">
+    <BuildStageSection className="grid grid-cols-[40px_1fr] gap-4">
+      <BuildPrimitive mode="wireframe">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 items-center justify-center rounded-lg bg-canvas text-[20px]"
+          style={{ color: item.color === "cyan" ? "#0891B2" : item.color }}
         >
-          {item.descWithLink}
-        </a>{" "}
-        {item.nextDesc}
-      </p>
-    </div>
+          {item.icon}
+        </span>
+      </BuildPrimitive>
+      <div>
+        <BuildPrimitive mode="typewriter" delay={150}>
+          <h3 className="w-fit text-[17px] font-semibold">{item.name}</h3>
+        </BuildPrimitive>
+        <BuildPrimitive mode="fade-snap" delay={400}>
+          <p className="mt-1 max-w-[60ch] text-[15px] leading-[1.55] text-ink-muted">
+            {item.description}{" "}
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-select"
+            >
+              {item.descWithLink}
+            </a>{" "}
+            {item.nextDesc}
+          </p>
+        </BuildPrimitive>
+      </div>
+    </BuildStageSection>
   </li>
 );
 
@@ -176,9 +185,13 @@ const AboutPage = () => {
         <Frame id="stack" name={tc("aboutPage.stackFrame")}>
           <div className="grid grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
             <div className="lg:col-span-4">
-              <h2 className="text-[clamp(2rem,4.4vw,3.75rem)] leading-none font-extrabold tracking-[-0.03em] lg:sticky lg:top-28">
-                {tc("aboutPage.stackHeading")}
-              </h2>
+              <BuildStageSection className="lg:sticky lg:top-28">
+                <BuildPrimitive mode="typewriter">
+                  <h2 className="text-[clamp(2rem,4.4vw,3.75rem)] leading-none font-extrabold tracking-[-0.03em]">
+                    {tc("aboutPage.stackHeading")}
+                  </h2>
+                </BuildPrimitive>
+              </BuildStageSection>
             </div>
             <div className="flex flex-col gap-10 lg:col-span-8">
               {(
@@ -188,7 +201,13 @@ const AboutPage = () => {
                 ] as [string, ITechStackProps[]][]
               ).map(([label, items]) => (
                 <section key={label}>
-                  <h3 className="text-[13px] text-ink-muted">{label}</h3>
+                  <BuildStageSection>
+                    <BuildPrimitive mode="typewriter">
+                      <h3 className="w-fit text-[13px] text-ink-muted">
+                        {label}
+                      </h3>
+                    </BuildPrimitive>
+                  </BuildStageSection>
                   <ul className="mt-2">
                     {items.map((item) => (
                       <StackRow key={item.name} item={item} />
