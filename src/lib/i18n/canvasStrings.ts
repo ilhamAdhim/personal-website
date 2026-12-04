@@ -14,7 +14,8 @@ const BUNDLES: Record<string, Record<string, unknown>> = { en, id };
 const applied = new WeakMap<I18n, Set<string>>();
 
 export function ensureCanvasStrings(i18n: I18n | undefined) {
-  if (!i18n) return;
+  // Pages without serverSideTranslations (e.g. the built-in /500) get a stub.
+  if (typeof i18n?.addResourceBundle !== "function") return;
   const lng = i18n.language in BUNDLES ? i18n.language : "en";
   const done = applied.get(i18n) ?? new Set<string>();
   if (done.has(lng)) return;
