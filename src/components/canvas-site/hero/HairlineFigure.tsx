@@ -215,6 +215,37 @@ function buildGeometry(layer: LayerDef): Geometry {
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (v: number) => v * v * (3 - 2 * v);
+
+/*
+ * Camera. Exploded, the figure needs headroom for the floating layers; once
+ * flat, that headroom is empty (a big gap on phones). So the view zooms from
+ * the exploded framing to a tight frame around the flat page as it collapses.
+ */
+type View = [number, number, number, number];
+const EXPLODED_VIEW: View = [-245, -415, 490, 565];
+const FLAT_VIEW: View = (() => {
+  const page = LAYERS[0].slabs[0];
+  const pts = [
+    iso(page.x, page.y),
+    iso(page.x + page.w, page.y),
+    iso(page.x, page.y + page.d),
+    iso(page.x + page.w, page.y + page.d),
+  ];
+  const pad = 28;
+  const minX = Math.min(...pts.map((p) => p.x)) - pad;
+  const maxX = Math.max(...pts.map((p) => p.x)) + pad;
+  const minY = Math.min(...pts.map((p) => p.y)) - pad;
+  const maxY = Math.max(...pts.map((p) => p.y)) + page.t + pad;
+  return [minX, minY, maxX - minX, maxY - minY];
+})();
+const viewAt = (t: number) =>
+  EXPLODED_VIEW.map((a, i) => (a + (FLAT_VIEW[i] - a) * t).toFixed(2)).join(
+    " "
+  );
+
+/** Space the fixed floating toolbar covers in the one-column layout. */
+const TOOLBAR_CLEARANCE = 88;
 
 export interface HairlineFigureProps {
   progress: MutableRefObject<FigureProgress>;
@@ -233,6 +264,7 @@ const useIsoLayoutEffect =
 const HairlineFigure = ({ progress }: HairlineFigureProps) => {
   const geometry = useMemo(() => LAYERS.map(buildGeometry), []);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const groupRefs = useRef<(SVGGElement | null)[]>([]);
   const outlineRefs = useRef<(SVGPathElement | null)[]>([]);
   const detailRefs = useRef<(SVGPathElement | null)[]>([]);
@@ -280,6 +312,9 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
       !reduced;
     let visible = true;
     let time = 0;
+    // Scrolling flattens the figure only once it has been built; until then
+    // the cursors are still dragging layers in. Eases in after the build.
+    const gate = { open: animate ? 0 : 1 };
 
     const toClient = (el: SVGGraphicsElement, x: number, y: number) => {
       const m = el.getScreenCTM();
@@ -374,7 +409,8 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
     };
 
     const render = () => {
-      const collapse = clamp01(progress.current.collapse);
+      const collapse = clamp01(progress.current.collapse) * gate.open;
+      svgRef.current?.setAttribute("viewBox", viewAt(smooth(collapse)));
       const spacing = SPACING * (1 - collapse);
       time += gsap.ticker.deltaRatio(60) / 60;
 
@@ -480,7 +516,15 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
     };
 
     let offSkip = () => {};
-    if (animate) {
+    let buildIo: IntersectionObserver | null = null;
+    let buildFallback: gsap.core.Tween | null = null;
+    let buildStarted = false;
+    const startBuild = () => {
+      if (buildStarted) return;
+      buildStarted = true;
+      buildIo?.disconnect();
+      buildFallback?.kill();
+      if (engine.isSkipped) return;
       engine.setExternalBusy("hero", true);
       const box = wrap?.getBoundingClientRect();
       const ids = box
@@ -497,6 +541,7 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
         onComplete: () => {
           releaseAll();
           engine.setExternalBusy("hero", false);
+          gsap.to(gate, { open: 1, duration: 0.6, ease: "power2.out" });
           scheduleNudge();
         },
       });
@@ -550,18 +595,41 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
         );
         tl.to(s, { fill: 1, content: 1, duration: 0.45 }, settled - 0.1);
       });
+    };
 
+    if (animate) {
       offSkip = engine.onSkip(() => {
+        buildIo?.disconnect();
+        buildFallback?.kill();
         timelines.forEach((t) => t.progress(1).kill());
         states.current.forEach((s) => Object.assign(s, finalState()));
         releaseAll();
+        gate.open = 1;
       });
+      // Build where it can be seen: once the figure is (nearly) all on
+      // screen, clear of the floating toolbar in the one-column layout.
+      // On a tall enough screen that is straight away.
+      const oneColumn = window.innerWidth < 1024;
+      buildIo = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.intersectionRatio >= (oneColumn ? 0.9 : 0.6)) startBuild();
+        },
+        {
+          rootMargin: oneColumn ? `0px 0px -${TOOLBAR_CLEARANCE}px 0px` : "0px",
+          threshold: [0, 0.25, 0.5, 0.6, 0.75, 0.9, 1],
+        }
+      );
+      if (wrap) buildIo.observe(wrap);
+      // Never leave it unbuilt for long if the visitor does not scroll.
+      buildFallback = gsap.delayedCall(6, startBuild);
     } else if (!reduced) {
       scheduleNudge();
     }
 
     return () => {
       offSkip();
+      buildIo?.disconnect();
+      buildFallback?.kill();
       gsap.ticker.remove(tick);
       io.disconnect();
       wrap?.removeEventListener("pointermove", onMove);
@@ -576,7 +644,8 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
   return (
     <div ref={wrapRef} className="h-full w-full">
       <svg
-        viewBox="-245 -415 490 565"
+        ref={svgRef}
+        viewBox={EXPLODED_VIEW.join(" ")}
         className="h-full w-full overflow-visible"
         aria-hidden="true"
         fill="none"
