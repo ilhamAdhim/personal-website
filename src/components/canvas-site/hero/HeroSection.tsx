@@ -11,6 +11,10 @@ import { scrollToTarget } from "lib/motion/useSmoothScroll";
 import HairlineFigure from "./HairlineFigure";
 import type { FigureProgress } from "./HairlineFigure";
 
+/** Height of the fixed top bar, and the space the floating toolbar covers. */
+const TOP_BAR = 72;
+const TOOLBAR = 88;
+
 const HeroSection = () => {
   const { t } = useTranslation("canvas");
   const frameRef = useRef<HTMLElement>(null);
@@ -26,7 +30,22 @@ const HeroSection = () => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: frameRef.current,
-          start: "top top+=72",
+          // Pin while the figure is in view. In the one-column (phone)
+          // layout the frame is taller than the screen and the figure sits
+          // at its bottom, behind the toolbar: pinning at the top would
+          // flatten it out of sight. There, pin once it has risen above
+          // the toolbar instead.
+          start: () => {
+            const frame = frameRef.current;
+            const oneColumn = window.innerWidth < 1024;
+            const tooTall =
+              !!frame &&
+              frame.offsetHeight + TOP_BAR > window.innerHeight - TOOLBAR;
+            return oneColumn && tooTall
+              ? `bottom bottom-=${TOOLBAR}`
+              : `top top+=${TOP_BAR}`;
+          },
+          invalidateOnRefresh: true,
           end: "+=75%",
           scrub: 0.6,
           pin: true,
