@@ -72,7 +72,7 @@ const HeroSection = () => {
     >
       <BuildStageSection budgetMs={1500}>
         <div className="grid grid-cols-1 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-12">
-          <div className="flex flex-col justify-end gap-8 p-6 sm:p-10 lg:col-span-7 lg:p-14">
+          <div className="flex flex-col justify-end gap-8 p-6 sm:p-10 lg:col-span-7 lg:justify-center lg:p-14">
             <BuildPrimitive mode="typewriter">
               <h1
                 ref={nameRef}
