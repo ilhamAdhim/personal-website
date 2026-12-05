@@ -4,7 +4,7 @@
     {
       "id": "project-1",
       "title": "Belli",
-      "description": "Belli builds cargo software for airlines - digitizing every step from booking to build-up, helping reduce empty cargo bellies and cutting processing time by 80%.",
+      "description": "Built the Agent Portal, where airline customers and agents create shipment requests for airline approval (1,500 daily active users at one airline), plus digital AWBs, manifest build-up and shipment tracking. Belli's platform cuts cargo processing time by 80%.",
       "cover": "/images/projects/lp-belli.png",
       "techStack": [
         {
@@ -27,7 +27,7 @@
     {
       "id": "project-2",
       "title": "Eraspace",
-      "description": "Eraspace dominates the Indonesian market as the premier online destination for lifestyle and smart tech products.",
+      "description": "Revamped Eraspace's login and registration flow (Tailwind CSS, React Hook Form) and built B2C shopping features with Next.js and TypeScript. On sister site Erafone, I shipped gamification that drove 16,000 active users, rewarding 36% of them with Eraspace points.",
       "cover": "/images/projects/lp-eraspace.jpg",
       "techStack": [
         {
@@ -54,7 +54,7 @@
     {
       "id": "project-3",
       "title": "iBox",
-      "description": "iBox is an official reseller of Apple Premium Product in Indonesia.",
+      "description": "Built B2C e-commerce features for iBox, Indonesia's official Apple Premium Reseller, with Next.js and TypeScript, integrating REST APIs (Axios, TanStack Query) with the backend microservices team. Part of my Erajaya B2C work alongside Eraspace and JD Sports.",
       "cover": "/images/projects/lp-ibox.png",
       "techStack": [
         {
