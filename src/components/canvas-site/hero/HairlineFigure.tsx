@@ -412,7 +412,10 @@ const HairlineFigure = ({ progress }: HairlineFigureProps) => {
       const collapse = clamp01(progress.current.collapse) * gate.open;
       svgRef.current?.setAttribute("viewBox", viewAt(smooth(collapse)));
       const spacing = SPACING * (1 - collapse);
-      time += gsap.ticker.deltaRatio(60) / 60;
+      // deltaRatio is NaN until GSAP's ticker has ticked once, and this first
+      // render can run before that; one NaN would poison the clock for good.
+      const ratio = gsap.ticker.deltaRatio(60);
+      time += (Number.isFinite(ratio) ? ratio : 1) / 60;
 
       states.current.forEach((s, i) => {
         const z = updateLift(s, i, collapse, spacing);
