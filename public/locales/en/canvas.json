@@ -32,7 +32,8 @@
     "rebuild": "Rebuild this page",
     "hint": "to open",
     "theme": "Cast night mode",
-    "sketches": "Show idle sketches"
+    "sketches": "Show idle sketches",
+    "hideSketches": "Hide idle sketches"
   },
   "hero": {
     "frame": "Home",
@@ -148,6 +149,8 @@
     "toDay": "Switch to day mode"
   },
   "sketch": {
+    "turnOff": "Turn idle sketches off",
+    "turnOn": "Turn idle sketches on",
     "label": "Idle sketch",
     "next": "Next sketch",
     "hide": "Hide sketches",

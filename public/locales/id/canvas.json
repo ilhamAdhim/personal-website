@@ -32,7 +32,8 @@
     "rebuild": "Bangun ulang halaman ini",
     "hint": "untuk membuka",
     "theme": "Ganti tema",
-    "sketches": "Tampilkan sketsa iseng"
+    "sketches": "Tampilkan sketsa iseng",
+    "hideSketches": "Sembunyikan sketsa iseng"
   },
   "hero": {
     "frame": "Beranda",
@@ -148,6 +149,8 @@
     "toDay": "Ganti ke mode siang"
   },
   "sketch": {
+    "turnOff": "Matikan sketsa iseng",
+    "turnOn": "Nyalakan sketsa iseng",
     "label": "Sketsa iseng",
     "next": "Sketsa berikutnya",
     "hide": "Sembunyikan sketsa",
