@@ -7,9 +7,11 @@ import { ownerTime, sketchFacts } from "data/sketchFacts";
 import { getCursorEngine } from "lib/self-build/cursorEngine";
 import { setKeyFocus, sketchArea } from "lib/self-build/idleSketch";
 import type { SketchState } from "lib/self-build/idleSketch";
-
-export const HIDE_SKETCHES_KEY = "canvas-sketches-hidden";
-const HIDE_KEY = HIDE_SKETCHES_KEY;
+import {
+  getSketchesEnabled,
+  onSketchesEnabled,
+  setSketchesEnabled,
+} from "lib/self-build/sketchPref";
 
 /**
  * The HTML half of an idle sketch: the cursors draw the figure on the
@@ -31,11 +33,11 @@ const SketchCaption = () => {
 
   useEffect(() => {
     const engine = getCursorEngine();
-    try {
-      if (sessionStorage.getItem(HIDE_KEY)) engine.dismissSketches();
-    } catch {
-      // Storage unavailable: sketches stay on.
-    }
+    // The visitor's on/off choice (top bar, ⌘K, or the hide button below).
+    if (!getSketchesEnabled()) engine.dismissSketches();
+    const offPref = onSketchesEnabled((enabled) =>
+      enabled ? engine.showSketches() : engine.dismissSketches()
+    );
     const measure = () =>
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     measure();
@@ -47,6 +49,7 @@ const SketchCaption = () => {
     });
     return () => {
       off();
+      offPref();
       window.removeEventListener("resize", measure);
       engine.setSketchHover(false);
     };
@@ -170,14 +173,7 @@ const SketchCaption = () => {
           </button>
           <button
             type="button"
-            onClick={() => {
-              engine.dismissSketches();
-              try {
-                sessionStorage.setItem(HIDE_KEY, "1");
-              } catch {
-                // Not persisted; still hidden for this page view.
-              }
-            }}
+            onClick={() => setSketchesEnabled(false)}
             aria-label={t("sketch.hide")}
             title={t("sketch.hide")}
             className="flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:bg-ink/[0.08] hover:text-ink"

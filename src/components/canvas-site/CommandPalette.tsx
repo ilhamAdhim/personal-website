@@ -6,11 +6,13 @@ import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import { socialIcons } from "components/PortfolioSection/SocialList";
 import { scrollToTarget } from "lib/motion/useSmoothScroll";
-import { getCursorEngine } from "lib/self-build/cursorEngine";
+import {
+  setSketchesEnabled,
+  useSketchesEnabled,
+} from "lib/self-build/sketchPref";
 import { cn } from "lib/utils";
 
 import { CAST_THEME_EVENT } from "./night/ThemeSpell";
-import { HIDE_SKETCHES_KEY } from "./SketchCaption";
 
 export const OPEN_PALETTE_EVENT = "canvas:open-palette";
 
@@ -29,6 +31,7 @@ const email = socialIcons.find((s) => s.email)?.email ?? "";
  */
 const CommandPalette = () => {
   const { t } = useTranslation("canvas");
+  const sketchesOn = useSketchesEnabled();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -132,16 +135,9 @@ const CommandPalette = () => {
       },
       {
         id: "sketches",
-        label: t("palette.sketches"),
-        keywords: "idle sketch sketches show figures sketsa",
-        run: () => {
-          try {
-            sessionStorage.removeItem(HIDE_SKETCHES_KEY);
-          } catch {
-            // Storage unavailable: nothing to clear.
-          }
-          getCursorEngine().showSketches();
-        },
+        label: sketchesOn ? t("palette.hideSketches") : t("palette.sketches"),
+        keywords: "idle sketch sketches show hide toggle figures sketsa",
+        run: () => setSketchesEnabled(!sketchesOn),
       },
       {
         id: "rebuild",
@@ -153,7 +149,7 @@ const CommandPalette = () => {
         },
       },
     ],
-    [goSection, router, t]
+    [goSection, router, sketchesOn, t]
   );
 
   const filtered = useMemo(() => {

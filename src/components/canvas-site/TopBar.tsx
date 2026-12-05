@@ -4,6 +4,7 @@ import { useTranslation } from "next-i18next";
 import { useEffect, useState } from "react";
 
 import ThemeSpell from "./night/ThemeSpell";
+import SketchToggle from "./SketchToggle";
 
 const COLLABORATORS = [
   { initial: "A", color: "#F24E1E" },
@@ -76,6 +77,7 @@ const TopBar = () => {
         <span className="hidden text-[13px] text-ink-muted tabular-nums sm:inline">
           {time ?? "--:--"} {t("clock")}
         </span>
+        <SketchToggle />
         <ThemeSpell />
         <Link
           href={router.asPath}
