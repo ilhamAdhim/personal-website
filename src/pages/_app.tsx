@@ -14,6 +14,17 @@ import PortfolioLayout from "layout/PortfolioLayout";
 import "lib/styles/globals.css";
 import customTheme from "lib/styles/customTheme";
 
+/*
+ * The portfolio is styled with Tailwind. Chakra's reset and global styles are
+ * injected without a cascade layer, so they would beat Tailwind's layered
+ * utilities. Only the pages with their own layout (wedding/engagement) still
+ * use Chakra's reset; the portfolio gets the theme without global styles.
+ */
+const portfolioTheme = {
+  ...customTheme,
+  styles: { ...customTheme.styles, global: {} },
+};
+
 type NextPageWithLayout = NextPage & {
   getLayout?: (page: ReactNode) => ReactNode;
 };
@@ -24,12 +35,16 @@ type AppPropsWithLayout = AppProps & {
 
 const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
   const router = useRouter();
+  const isPortfolio = !Component.getLayout;
   const getLayout =
     Component.getLayout ??
     ((page: ReactNode) => <PortfolioLayout>{page}</PortfolioLayout>);
 
   return (
-    <ChakraProvider theme={customTheme}>
+    <ChakraProvider
+      theme={isPortfolio ? portfolioTheme : customTheme}
+      resetCSS={!isPortfolio}
+    >
       <Head>
         <meta
           name="viewport"

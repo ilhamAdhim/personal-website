@@ -262,18 +262,21 @@ html[data-anim-ready="true"] [data-swarm-word] {
   --color-card: #ffffff;
   --color-side: #e9eaed;
   --color-accent-side: #0a78c9;
+}
+
+/* Inline, so the utilities read next/font's variables where PortfolioLayout
+   sets them (not at :root, where they don't exist). */
+@theme inline {
   --font-canvas: var(--font-bricolage), system-ui, sans-serif;
   --font-code: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* Chakra (still needed by the wedding pages) injects its CSS reset without a
-   cascade layer, so it beats Tailwind's layered utilities. Inside the
-   portfolio shell, roll elements back to the layered cascade (Tailwind
-   preflight + utilities). Chakra-styled elements (emotion "css-" classes) and
-   SVG internals, which rely on presentation attributes, are left alone. The
-   :where() keeps this at (0,1,0) so the other rules in this file still win. */
-.canvas-site :where(*:not([class*="css-"], svg, svg *)) {
-  all: revert-layer;
+/* The page behind the portfolio shell (iOS overscroll, short pages). */
+body:has(.canvas-site) {
+  background-color: #e6e7ea;
+}
+html[data-canvas-theme="night"] body:has(.canvas-site) {
+  background-color: #1e1e1e;
 }
 
 /* Non-color design values that change with the theme. */
